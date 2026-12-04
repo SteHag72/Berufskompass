@@ -26,6 +26,13 @@ Die Nummerierung (`nr`, z. B. `1.1`, `1.2`, `2.1`) gruppiert die Fragen nach The
 (1 = Arbeitsweise & Werte, 2 = Umfeld & Branche, 3 = Interessen & Begabungen). Die Reihenfolge
 der Anzeige folgt dem separaten Feld `order` (1–24).
 
+## Ablauf & Ergebnis
+- Es ist immer nur eine Seite sichtbar: Start → je eine Frage → Auswertung → „Weitere Empfehlungen“.
+- **Ergebnis drucken / als PDF speichern** erzeugt im Browser (jsPDF 2.5.1 von cdnjs) die Datei
+  `Berufskompass_Ergebnis_<Datum>.pdf` im Download-Ordner; die App zeigt den Speicherort an.
+- Auf der Auswertung: „Zurück zur letzten Frage“, „Antworten von vorn ändern“, „Neu starten“
+  und der Link **„Weitere Empfehlungen →“** (eigene Seite mit Check-U, VIA, mein NOW, Berufsberatung).
+
 ## Eigene Fragen / Config anpassen
 Auf der Startseite über **„Eigene Fragen laden …“** lässt sich eine eigene `config.json`
 per Datei-Upload oder Copy&Paste importieren (wird im Browser lokal gespeichert, `localStorage`).

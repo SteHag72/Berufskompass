@@ -36,6 +36,7 @@ body {
   font-family: var(--font-body); font-size: 17px; line-height: 1.55;
   padding: 28px 16px 56px;
 }
+[hidden] { display: none !important; }
 .wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
 header.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .brand { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
@@ -164,8 +165,24 @@ summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
   </section>
 
   <section id="result" hidden style="display:grid;gap:22px"></section>
+
+  <section id="more" class="panel" hidden>
+    <span class="section-label">Nach der Auswertung</span>
+    <h1>Weitere Empfehlungen</h1>
+    <ul class="steps">
+      <li><a href="https://www.arbeitsagentur.de/bildung/welche-ausbildung-welches-studium" target="_blank" rel="noopener">Check-U der Arbeitsagentur</a><span class="note">Kostenloser, wissenschaftlich entwickelter Test zu Fähigkeiten und Interessen, mit passenden Ausbildungen und Studiengängen.</span></li>
+      <li><a href="https://www.charakterstaerken.org" target="_blank" rel="noopener">VIA-Charakterstärkentest der Universität Zürich</a><span class="note">Zeigt deine 24 Charakterstärken – also <em>wie</em> du am besten arbeitest.</span></li>
+      <li><a href="https://www.mein-now.de" target="_blank" rel="noopener">mein NOW mit NewPlan</a><span class="note">Für den Fall, dass du schon gearbeitet hast und dich neu orientierst – auch Richtung Selbstständigkeit.</span></li>
+      <li><a href="https://www.arbeitsagentur.de/bildung/berufsberatung" target="_blank" rel="noopener">Berufsberatung der Arbeitsagentur</a><span class="note">Kostenloses Gespräch. Nimm deine Auswertung als PDF mit, Telefon <span style="user-select:all">0800 4 5555 00</span>.</span></li>
+    </ul>
+    <p class="note">Hinweis: Der Berufskompass ist eine Orientierungshilfe und kein geprüfter psychologischer Test. Er hilft, die eigenen Tendenzen zu sortieren und gezielt weiterzufragen.</p>
+    <div class="row">
+      <button class="btn ghost" id="moreBackBtn" type="button">Zurück zur Auswertung</button>
+    </div>
+  </section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const DEFAULT_CONFIG_URL = "config.json";
@@ -238,7 +255,7 @@ function applyConfig(cfg) {
   current = 0;
 }
 
-function show(id) { ["intro", "quiz", "result"].forEach(s => { $(s).hidden = s !== id; }); window.scrollTo({ top: 0 }); }
+function show(id) { ["intro", "quiz", "result", "more"].forEach(s => { $(s).hidden = s !== id; }); window.scrollTo({ top: 0 }); }
 
 function save() { try { localStorage.setItem(STATE_KEY, JSON.stringify({ answers, current, runTimestamp })); } catch (e) {} }
 function loadState() { try { const d = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); if (d && Array.isArray(d.answers) && d.answers.length === QUESTIONS.length) return d; } catch (e) {} return null; }
@@ -261,7 +278,7 @@ function renderQuestion(focusIdx) {
   $("qMode").className = rank ? "mode rank" : "mode";
   $("qHint").textContent = rank ? "Tasten 1–5 tippen an, Enter = Weiter" : "Tipp: Tasten 1–5 wählen eine Antwort";
   $("qBar").style.width = `${(current / N) * 100}%`;
-  $("backBtn").disabled = current === 0;
+  $("backBtn").disabled = false;
   $("nextBtn").hidden = !rank;
   $("nextBtn").disabled = sel.length === 0;
   $("nextBtn").textContent = current === N - 1 ? "Auswerten" : "Weiter";
@@ -382,29 +399,79 @@ function renderResult() {
     </div>
     ${res.map(r => `<div class="panel">${axisHTML(r, false)}</div>`).join("")}
     <div class="panel">
-      <h2>So geht es weiter</h2>
-      <ul class="steps">
-        <li><a href="https://www.arbeitsagentur.de/bildung/welche-ausbildung-welches-studium" target="_blank" rel="noopener">Check-U der Arbeitsagentur</a><span class="note">Kostenloser, wissenschaftlich entwickelter Test zu Fähigkeiten und Interessen, mit passenden Ausbildungen und Studiengängen.</span></li>
-        <li><a href="https://www.charakterstaerken.org" target="_blank" rel="noopener">VIA-Charakterstärkentest der Universität Zürich</a><span class="note">Zeigt deine 24 Charakterstärken – also <em>wie</em> du am besten arbeitest.</span></li>
-        <li><a href="https://www.mein-now.de" target="_blank" rel="noopener">mein NOW mit NewPlan</a><span class="note">Für den Fall, dass du schon gearbeitet hast und dich neu orientierst – auch Richtung Selbstständigkeit.</span></li>
-        <li><a href="https://www.arbeitsagentur.de/bildung/berufsberatung" target="_blank" rel="noopener">Berufsberatung der Arbeitsagentur</a><span class="note">Kostenloses Gespräch. Nimm diese Auswertung mit, Telefon <span style="user-select:all">0800 4 5555 00</span>.</span></li>
-      </ul>
-      <p class="note">Hinweis: Der Berufskompass ist eine Orientierungshilfe und kein geprüfter psychologischer Test. Er hilft, die eigenen Tendenzen zu sortieren und gezielt weiterzufragen.</p>
       <div class="row">
-        <button class="btn" id="copyBtn" type="button">Ergebnis kopieren</button>
-        <button class="btn ghost" id="editBtn" type="button">Antworten ändern</button>
+        <button class="btn" id="pdfBtn" type="button">Ergebnis drucken / als PDF speichern</button>
+        <button class="btn ghost" id="lastBtn" type="button">Zurück zur letzten Frage</button>
+        <button class="btn ghost" id="editBtn" type="button">Antworten von vorn ändern</button>
         <button class="btn ghost" id="restartBtn" type="button">Neu starten</button>
       </div>
-      <textarea id="copyArea" readonly hidden rows="4" style="width:100%;font:inherit"></textarea>
-      <span class="note" id="copyMsg" role="status"></span>
+      <p class="note" id="pdfMsg" role="status"></p>
+      <a href="#" id="moreLink" style="font-weight:700;color:var(--accent);font-size:1.05rem">Weitere Empfehlungen →</a>
     </div>`;
-  $("copyBtn").addEventListener("click", () => {
-    const txt = summaryText(res);
-    navigator.clipboard.writeText(txt).then(() => { $("copyMsg").textContent = "Ergebnis kopiert."; })
-      .catch(() => { const a = $("copyArea"); a.hidden = false; a.value = txt; a.select(); $("copyMsg").textContent = "Text markiert – mit Strg+C kopieren."; });
-  });
+  $("pdfBtn").addEventListener("click", () => savePDF(res));
+  $("moreLink").addEventListener("click", e => { e.preventDefault(); show("more"); });
+  $("lastBtn").addEventListener("click", () => { current = QUESTIONS.length - 1; save(); renderQuestion(); show("quiz"); });
   $("editBtn").addEventListener("click", () => { current = 0; renderQuestion(); show("quiz"); });
   $("restartBtn").addEventListener("click", () => { answers = new Array(QUESTIONS.length).fill(null); current = 0; runTimestamp = new Date().toISOString(); clearSave(); renderQuestion(); show("quiz"); });
+}
+
+// ---------- PDF (jsPDF) ----------
+const PDF_COLORS = [[43, 85, 201], [31, 138, 116], [181, 101, 29]];
+const pdfTxt = s => String(s).replace(/[„“”]/g, '"').replace(/[‚‘’]/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...").replace(/·/g, "-");
+function todayLocal() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+
+function buildPDF(res) {
+  const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+  const L = 20, W = 170;
+  let y = 24;
+  const need = h => { if (y + h > 278) { doc.addPage(); y = 22; } };
+  const font = (style, size, grey) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(grey); };
+
+  font("bold", 20, 20); doc.text(pdfTxt(`Mein ${CONFIG.meta?.title || "Berufskompass"}`), L, y); y += 7;
+  font("normal", 10, 110); doc.text("Auswertung vom " + new Date().toLocaleDateString("de-DE"), L, y); y += 12;
+
+  res.forEach((r, ai) => {
+    need(34);
+    font("bold", 14, 20); doc.text(pdfTxt(r.ax.title), L, y);
+    font("normal", 9, 110); doc.text(pdfTxt(r.clarity), L + W, y, { align: "right" }); y += 7;
+    r.top.forEach((x, i) => {
+      const [name, desc] = r.ax.cats[x.k];
+      const lines = doc.splitTextToSize(pdfTxt(desc || ""), W);
+      need(12 + lines.length * 4.3);
+      font("bold", 11, 20); doc.text(`${i + 1}. ${pdfTxt(name)}`, L, y); doc.text(`${x.pct} %`, L + W, y, { align: "right" }); y += 2.5;
+      doc.setFillColor(232, 232, 232); doc.rect(L, y, W, 2.2, "F");
+      doc.setFillColor(...PDF_COLORS[ai % 3]); doc.rect(L, y, W * x.pct / 100, 2.2, "F"); y += 6.5;
+      font("normal", 9.5, 90); doc.text(lines, L, y); y += lines.length * 4.3 + 3;
+    });
+    const all = doc.splitTextToSize("Alle Richtungen (Anteil am Gesamtprofil): " + r.list.map((x, i) => `${i + 1}. ${pdfTxt(r.ax.cats[x.k][0])} ${Math.round(x.share * 100)} %`).join(", "), W);
+    need(all.length * 4 + 8);
+    font("normal", 8.5, 120); doc.text(all, L, y); y += all.length * 4 + 9;
+  });
+
+  need(60);
+  font("bold", 14, 20); doc.text("Weitere Empfehlungen", L, y); y += 7;
+  [
+    ["Check-U der Arbeitsagentur", "arbeitsagentur.de/bildung/welche-ausbildung-welches-studium"],
+    ["VIA-Charakterstärkentest der Universität Zürich", "charakterstaerken.org"],
+    ["mein NOW mit NewPlan", "mein-now.de"],
+    ["Berufsberatung der Arbeitsagentur", "arbeitsagentur.de/bildung/berufsberatung - Telefon 0800 4 5555 00"]
+  ].forEach(([t, u]) => { need(10); font("bold", 10, 20); doc.text(pdfTxt(t), L, y); y += 4.5; font("normal", 9, 90); doc.text(u, L, y); y += 6; });
+  y += 2;
+  const hint = doc.splitTextToSize("Hinweis: Der Berufskompass ist eine Orientierungshilfe und kein geprüfter psychologischer Test. Er hilft, die eigenen Tendenzen zu sortieren und gezielt weiterzufragen.", W);
+  need(hint.length * 4); font("italic", 8.5, 120); doc.text(hint, L, y);
+  return doc;
+}
+
+function savePDF(res) {
+  const msg = $("pdfMsg");
+  if (!window.jspdf) { msg.textContent = "Die PDF-Erstellung konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden."; return; }
+  const name = `Berufskompass_Ergebnis_${todayLocal()}.pdf`;
+  const blob = buildPDF(res).output("blob");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  msg.textContent = `PDF gespeichert als „${name}“. Du findest es in deinem Download-Ordner (Windows: Explorer › Dieser PC › Downloads, am Handy unter „Downloads“ bzw. „Dateien“). Zum Drucken die Datei öffnen und Strg+P drücken.`;
 }
 
 function startQuiz() {
@@ -418,8 +485,9 @@ function startQuiz() {
 
 function wireIntro() {
   $("startBtn").addEventListener("click", startQuiz);
-  $("backBtn").addEventListener("click", () => { if (current > 0) { current--; save(); renderQuestion(); } });
+  $("backBtn").addEventListener("click", () => { if (current > 0) { current--; save(); renderQuestion(); } else { show("intro"); } });
   $("nextBtn").addEventListener("click", next);
+  $("moreBackBtn").addEventListener("click", () => show("result"));
   document.addEventListener("keydown", e => {
     if ($("quiz").hidden) return;
     if (e.key === "Enter" && isRank(current) && answers[current] && !(e.target instanceof HTMLButtonElement)) { next(); return; }
