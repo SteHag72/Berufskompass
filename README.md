@@ -13,6 +13,7 @@ Jede Antwort sowie das Endergebnis werden anonym an ein Google Form gesendet
 - **Timestamp**: einheitlicher Start-Zeitpunkt der Befragung (ISO 8601), gleich für alle Zeilen eines Durchlaufs
 - **Frage-Nr**: Nummer der Frage im Format `Bereich.Nummer` (z. B. `1.4`, `2.3`) bzw. Achsen-Nr (1–3) für Ergebniszeilen
 - **Frage**: Fragetext bzw. Name der Ergebnis-Richtung (z. B. „Wissenschaftler/in")
+- **ID**: Teilnehmer-ID aus dem Link `?id=…` (z. B. `https://stehag72.github.io/Berufskompass/?id=David`), sonst leer
 - **Antwort**: gewählte Options-Antwort (bei Rangfolge-Fragen `1. Option A | 2. Option C`) bzw. Prozentwert (z. B. „37%")
 
 Die Form-Action-URL und Entry-IDs stehen in `index.html` (`FORM_ACTION`, `FORM_FIELDS`).

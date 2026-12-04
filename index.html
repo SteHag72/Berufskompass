@@ -200,8 +200,11 @@ const FORM_FIELDS = {
   timestamp: "entry.289662510",
   nr: "entry.1668896336",
   frage: "entry.166796889",
-  antwort: "entry.1158378304"
+  antwort: "entry.1158378304",
+  id: "entry.2028797350"
 };
+// Teilnehmer-ID aus dem Link, z. B. .../Berufskompass/?id=David – bleibt leer, wenn keine angegeben ist
+const PARTICIPANT_ID = (() => { try { return (new URLSearchParams(location.search).get("id") || "").trim().slice(0, 80); } catch (e) { return ""; } })();
 
 function logToForm(nr, frage, antwort) {
   try {
@@ -210,6 +213,7 @@ function logToForm(nr, frage, antwort) {
     body.set(FORM_FIELDS.nr, String(nr));
     body.set(FORM_FIELDS.frage, frage);
     body.set(FORM_FIELDS.antwort, antwort);
+    body.set(FORM_FIELDS.id, PARTICIPANT_ID);
     fetch(FORM_ACTION, { method: "POST", mode: "no-cors", body });
   } catch (e) { /* Logging darf die App nie blockieren */ }
 }
