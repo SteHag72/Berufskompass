@@ -28,8 +28,8 @@ der Anzeige folgt dem separaten Feld `order` (1–24).
 
 ## Ablauf & Ergebnis
 - Es ist immer nur eine Seite sichtbar: Start → je eine Frage → Auswertung → „Weitere Empfehlungen“.
-- **Ergebnis drucken / als PDF speichern** erzeugt im Browser (jsPDF 2.5.1 von cdnjs) die Datei
-  `Berufskompass_Ergebnis_<Datum>.pdf` im Download-Ordner; die App zeigt den Speicherort an.
+- **Ergebnis als PDF** erzeugt im Browser (jsPDF 2.5.1 von cdnjs) die Datei
+  `Berufskompass_Ergebnis_<Datum>.pdf` (nur die Auswertung) im Download-Ordner; die App zeigt den Speicherort an.
 - Auf der Auswertung: „Zurück zur letzten Frage“, „Antworten von vorn ändern“, „Neu starten“
   und der Link **„Weitere Empfehlungen →“** (eigene Seite mit Check-U, VIA, mein NOW, Berufsberatung).
 

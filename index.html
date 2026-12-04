@@ -400,7 +400,7 @@ function renderResult() {
     ${res.map(r => `<div class="panel">${axisHTML(r, false)}</div>`).join("")}
     <div class="panel">
       <div class="row">
-        <button class="btn" id="pdfBtn" type="button">Ergebnis drucken / als PDF speichern</button>
+        <button class="btn" id="pdfBtn" type="button">Ergebnis als PDF</button>
         <button class="btn ghost" id="lastBtn" type="button">Zurück zur letzten Frage</button>
         <button class="btn ghost" id="editBtn" type="button">Antworten von vorn ändern</button>
         <button class="btn ghost" id="restartBtn" type="button">Neu starten</button>
@@ -448,17 +448,6 @@ function buildPDF(res) {
     font("normal", 8.5, 120); doc.text(all, L, y); y += all.length * 4 + 9;
   });
 
-  need(60);
-  font("bold", 14, 20); doc.text("Weitere Empfehlungen", L, y); y += 7;
-  [
-    ["Check-U der Arbeitsagentur", "arbeitsagentur.de/bildung/welche-ausbildung-welches-studium"],
-    ["VIA-Charakterstärkentest der Universität Zürich", "charakterstaerken.org"],
-    ["mein NOW mit NewPlan", "mein-now.de"],
-    ["Berufsberatung der Arbeitsagentur", "arbeitsagentur.de/bildung/berufsberatung - Telefon 0800 4 5555 00"]
-  ].forEach(([t, u]) => { need(10); font("bold", 10, 20); doc.text(pdfTxt(t), L, y); y += 4.5; font("normal", 9, 90); doc.text(u, L, y); y += 6; });
-  y += 2;
-  const hint = doc.splitTextToSize("Hinweis: Der Berufskompass ist eine Orientierungshilfe und kein geprüfter psychologischer Test. Er hilft, die eigenen Tendenzen zu sortieren und gezielt weiterzufragen.", W);
-  need(hint.length * 4); font("italic", 8.5, 120); doc.text(hint, L, y);
   return doc;
 }
 
